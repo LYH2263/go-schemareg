@@ -32,6 +32,9 @@ func (r *Registry) RegisterContext(ctx context.Context, name string, schema []by
 
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if err := r.checkOpenLocked(); err != nil {
+		return 0, err
+	}
 
 	// 正确性钩子：深拷贝后再存，plant 可改成直接 alias。
 	copied := bytesclone.CloneBytes(schema)

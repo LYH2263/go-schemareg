@@ -47,12 +47,7 @@ func (r *Registry) CheckCompatContext(ctx context.Context, name string, candidat
 		return false, err
 	}
 
-	// nil-guard：checker 为空时安装默认（与 New 一致，防选项误清）。
 	checker := r.checker
-	if checker == nil {
-		checker = compat.NewDefaultChecker()
-		r.checker = checker
-	}
 
 	vers, ok := r.store.ListVersions(name)
 	if !ok || len(vers) == 0 {

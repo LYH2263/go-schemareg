@@ -31,7 +31,7 @@ func (s *Store) ExportSubject(name string) (map[int][]byte, bool) {
 	}
 	out := make(map[int][]byte, len(sd.Versions))
 	for ver, ent := range sd.Versions {
-		out[ver] = bytesclone.CloneBytes(ent.Schema)
+		out[ver] = ent.Schema
 	}
 	return out, true
 }

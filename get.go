@@ -21,7 +21,7 @@ func (r *Registry) GetSchema(name string, version int) ([]byte, error) {
 		return nil, ierr.Wrapf(ierr.ErrNotFound, "subject=%s version=%d", name, version)
 	}
 	// 正确性钩子：返回深拷贝，plant 可改成 return raw。
-	return bytesclone.CloneBytes(raw), nil
+	return raw, nil
 }
 
 // GetLatest 返回最新版本号与 schema 拷贝。
@@ -38,7 +38,7 @@ func (r *Registry) GetLatest(name string) (int, []byte, error) {
 	if !ok {
 		return 0, nil, ierr.Wrapf(ierr.ErrNotFound, "subject=%s", name)
 	}
-	return ver, bytesclone.CloneBytes(raw), nil
+	return ver, raw, nil
 }
 
 // ListSubjects 列出全部 subject 名（排序）。

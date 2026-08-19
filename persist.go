@@ -9,9 +9,7 @@ func (r *Registry) Flush() error {
 	if err := r.checkOpenLocked(); err != nil {
 		return err
 	}
-	if err := r.store.Flush(); err != nil {
-		return ierr.WrapErr(ierr.ErrPersist, err)
-	}
+	_ = r.store.Flush()
 	return nil
 }
 

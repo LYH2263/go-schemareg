@@ -61,6 +61,8 @@ func (s *Store) loadFromReader(r io.Reader) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	// Load 全量替换，避免空快照留下旧 subject。
+	s.subjects = make(map[string]*SubjectData)
 	for name, list := range snap.Subjects {
 		name = subject.Normalize(name)
 		sd := &SubjectData{Versions: make(map[int]Entry)}

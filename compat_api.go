@@ -58,6 +58,9 @@ func (r *Registry) CheckCompatContext(ctx context.Context, name string, candidat
 	}
 
 	for _, ver := range vers {
+		if err := ctx.Err(); err != nil {
+			return false, ierr.WrapErr(ierr.ErrCanceled, err)
+		}
 		raw, ok := r.store.Get(name, ver)
 		if !ok {
 			continue

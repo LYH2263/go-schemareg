@@ -44,7 +44,9 @@ func (s *Store) Load(path string) error {
 		}
 		return ierr.WrapErr(ierr.ErrPersist, err)
 	}
+	defer f.Close()
 	r := &fileSnapshotReader{f: f}
+	defer r.Close()
 	return s.loadFromReader(r)
 }
 

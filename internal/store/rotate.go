@@ -8,7 +8,11 @@ func (s *Store) RotateSnapshot(path string) error {
 		return ierr.Wrap(ierr.ErrPersist, "empty rotate path")
 	}
 	s.mu.Lock()
-	// plant：不关闭持久化句柄
+	if s.file != nil {
+		_ = s.file.Sync()
+		_ = s.file.Close()
+		s.file = nil
+	}
 	s.mu.Unlock()
 	if err := s.ExportSnapshot(path); err != nil {
 		return err

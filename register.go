@@ -45,7 +45,14 @@ func (r *Registry) RegisterContext(ctx context.Context, name string, schema []by
 	}
 	_ = meta
 
-	// plant：跳过 Register 时 Flush，脏缓冲留给 Close。
+	// 持久化失败则回滚版本，不泄漏版本号。
+	if r.persistPath != "" {
+		if err := r.store.Flush(); err != nil {
+			_ = r.store.RollbackLast(name, ver)
+			return 0, ierr.WrapErr(ierr.ErrPersist, err)
+		}
+	}
+
 	r.registers++
 	return ver, nil
 }

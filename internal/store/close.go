@@ -11,15 +11,44 @@ func (s *Store) Close() error {
 		return nil
 	}
 	var first error
-	// 丢掉 dirty 缓冲，直接关文件。
-	s.buf = nil
-	s.dirty = false
+	// 正确性钩子：Flush 脏缓冲 BEFORE 释放 writer/file。
+	if s.dirty || (s.path != "" && s.buf != nil) {
+		raw, err := s.buildSnapshotLocked()
+		if err != nil && first == nil {
+			first = ierr.WrapErr(ierr.ErrFlush, err)
+		} else if err == nil {
+			s.buf = raw
+			if s.path != "" {
+				if s.file == nil {
+					fh, err := openFile(s.path)
+					if err != nil {
+						if first == nil {
+							first = ierr.WrapErr(ierr.ErrPersist, err)
+						}
+					} else {
+						s.file = fh
+					}
+				}
+				if s.file != nil {
+					if _, err := s.file.Write(s.buf); err != nil && first == nil {
+						first = ierr.WrapErr(ierr.ErrFlush, err)
+					} else {
+						s.dirty = false
+					}
+				}
+			}
+		}
+	}
 	if s.file != nil {
+		if err := s.file.Sync(); err != nil && first == nil {
+			first = ierr.WrapErr(ierr.ErrSync, err)
+		}
 		if err := s.file.Close(); err != nil && first == nil {
 			first = err
 		}
 		s.file = nil
 	}
 	s.closed = true
+	s.buf = nil
 	return first
 }

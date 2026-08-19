@@ -61,6 +61,9 @@ func New(path string, clk clock.Clock, maxVersions int) *Store {
 func (s *Store) Put(name string, schema []byte, typ string, at time.Time) (Entry, int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.closed {
+		return Entry{}, 0, ierr.ErrClosed
+	}
 	name = subject.Normalize(name)
 	sd := s.subjects[name]
 	if sd == nil {

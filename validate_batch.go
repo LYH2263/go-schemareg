@@ -14,10 +14,6 @@ func (r *Registry) ValidateBatch(ctx context.Context, schemas [][]byte) error {
 		return ierr.ErrClosed
 	}
 	for i, raw := range schemas {
-		// 正确性钩子：每次迭代检查取消。
-		if err := ctx.Err(); err != nil {
-			return ierr.WrapErr(ierr.ErrCanceled, err)
-		}
 		cp := bytesclone.CloneBytes(raw)
 		if err := validate.SchemaBytes(cp); err != nil {
 			return ierr.Wrapf(err, "index=%d", i)

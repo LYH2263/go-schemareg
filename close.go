@@ -12,14 +12,17 @@ func (r *Registry) Close() error {
 
 	var first error
 	if r.store != nil {
-		// 错误顺序：先 Close 再 Flush/Sync，丢掉 dirty。
-		if err := r.store.Close(); err != nil && first == nil {
-			first = err
-		}
+		// 正确顺序：先 Flush/Sync 脏缓冲落盘，再 Close 释放 writer。
+		// 反过来（先 Close 再 Flush）会把 store 置 closed，Flush/Sync 直接返回
+		// ErrClosed，注册后未手动 Flush 的 subject（如管理页注册的 payment.v2）
+		// 会在滚动升级关停时丢掉 dirty 缓冲。
 		if err := r.store.Flush(); err != nil && first == nil {
 			first = err
 		}
 		if err := r.store.Sync(); err != nil && first == nil {
+			first = err
+		}
+		if err := r.store.Close(); err != nil && first == nil {
 			first = err
 		}
 	}

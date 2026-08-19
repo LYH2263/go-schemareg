@@ -25,6 +25,7 @@ func (r *Registry) Close() error {
 	}
 	// nil-after-close
 	r.store = nil
+	r.checker = nil
 	return first
 }
 

@@ -17,9 +17,9 @@ const (
 type Registry struct {
 	mu sync.Mutex
 
-	closed bool
-	clk    clock.Clock
-	store  *store.Store
+	closed  bool
+	clk     clock.Clock
+	store   *store.Store
 	checker compat.Checker
 
 	persistPath string
@@ -62,10 +62,6 @@ func New(opts ...Option) *Registry {
 
 func (r *Registry) checkOpenLocked() error {
 	if r.closed {
-		return ErrClosed
-	}
-	// nil-after-close：Close 会把 store 置 nil，Register 不得再解引用。
-	if r.store == nil {
 		return ErrClosed
 	}
 	return nil

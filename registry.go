@@ -46,6 +46,10 @@ func New(opts ...Option) *Registry {
 	if r.clk == nil {
 		r.clk = clock.Real{}
 	}
+	// 正确性钩子：默认 CompatChecker，供后续 plant 拆掉。
+	if r.checker == nil {
+		r.checker = compat.NewDefaultChecker()
+	}
 	if r.maxVersions < 1 {
 		r.maxVersions = defaultMaxVersions
 	}

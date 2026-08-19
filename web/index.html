@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Schema 注册中心</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Schema 注册中心</h1>
+    <p class="sub">注册 subject 版本 · 兼容校验 · 查询最新 / 历史</p>
+  </header>
+  <main>
+    <section>
+      <h2>注册 Schema</h2>
+      <form id="reg-form">
+        <label>Subject <input name="subject" required placeholder="orders.value" /></label>
+        <label>Type
+          <select name="type">
+            <option value="JSON">JSON</option>
+            <option value="AVRO">AVRO</option>
+          </select>
+        </label>
+        <label>Schema
+          <textarea name="schema" rows="8" required>{"type":"object","properties":{"id":{"type":"string"}},"required":["id"]}</textarea>
+        </label>
+        <button type="submit">Register</button>
+      </form>
+      <pre id="reg-out"></pre>
+    </section>
+    <section>
+      <h2>Subjects</h2>
+      <button type="button" id="refresh">刷新</button>
+      <ul id="subjects"></ul>
+    </section>
+    <section>
+      <h2>兼容检查</h2>
+      <form id="compat-form">
+        <label>Subject <input name="subject" required /></label>
+        <label>Type
+          <select name="type">
+            <option value="JSON">JSON</option>
+            <option value="AVRO">AVRO</option>
+          </select>
+        </label>
+        <label>Schema <textarea name="schema" rows="6" required></textarea></label>
+        <button type="submit">Check</button>
+      </form>
+      <pre id="compat-out"></pre>
+    </section>
+    <section>
+      <h2>Stats</h2>
+      <pre id="stats"></pre>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

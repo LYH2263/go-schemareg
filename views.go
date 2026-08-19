@@ -35,7 +35,7 @@ func (r *Registry) GetView(name string, version int) (SchemaView, error) {
 		Subject: name,
 		Version: version,
 		Type:    SchemaType(kind),
-		Schema:  raw,
+		Schema:  bytesclone.CloneBytes(raw),
 	}, nil
 }
 

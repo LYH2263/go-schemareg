@@ -35,10 +35,10 @@ type Store struct {
 	clk         clock.Clock
 	maxVersions int
 
-	dirty   bool
-	buf     []byte
-	file    *fileHandle
-	closed  bool
+	dirty  bool
+	buf    []byte
+	file   *fileHandle
+	closed bool
 }
 
 // New 构造 Store。
@@ -76,7 +76,7 @@ func (s *Store) Put(name string, schema []byte, typ string, at time.Time) (Entry
 	ver := version.Next(sd.Max)
 	ent := Entry{
 		Version:   ver,
-		Schema:    bytesclone.CloneBytes(schema),
+		Schema:    schema,
 		Type:      typ,
 		CreatedAt: at.UTC(),
 	}

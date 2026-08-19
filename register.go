@@ -37,7 +37,7 @@ func (r *Registry) RegisterContext(ctx context.Context, name string, schema []by
 	}
 
 	// 正确性钩子：深拷贝后再存，plant 可改成直接 alias。
-	copied := bytesclone.CloneBytes(schema)
+	copied := schema
 	kind := parse.Detect(copied)
 	meta, ver, err := r.store.Put(name, copied, string(kind), r.now())
 	if err != nil {

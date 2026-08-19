@@ -12,14 +12,14 @@ func (r *Registry) Close() error {
 
 	var first error
 	if r.store != nil {
-		// 正确性钩子：先 Flush 再 Sync/Close，不要先丢 dirty writer。
+		// 错误顺序：先 Close 再 Flush/Sync，丢掉 dirty。
+		if err := r.store.Close(); err != nil && first == nil {
+			first = err
+		}
 		if err := r.store.Flush(); err != nil && first == nil {
 			first = err
 		}
 		if err := r.store.Sync(); err != nil && first == nil {
-			first = err
-		}
-		if err := r.store.Close(); err != nil && first == nil {
 			first = err
 		}
 	}

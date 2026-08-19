@@ -76,7 +76,7 @@ func (s *Store) Put(name string, schema []byte, typ string, at time.Time) (Entry
 	ver := version.Next(sd.Max)
 	ent := Entry{
 		Version:   ver,
-		Schema:    schema,
+		Schema:    bytesclone.CloneBytes(schema),
 		Type:      typ,
 		CreatedAt: at.UTC(),
 	}

@@ -45,9 +45,13 @@ func (r *Registry) RegisterContext(ctx context.Context, name string, schema []by
 	}
 	_ = meta
 
-	// 持久化失败仍返回版本号（错误被吞掉）。
+	// 持久化失败须回滚内存中刚写入的版本并向调用方返回 ErrPersist，
+	// 否则会出现「内存有 v3、磁盘只有 v2、Reload 后 v3 消失」的不一致。
 	if r.persistPath != "" {
-		_ = r.store.Flush()
+		if err := r.store.Flush(); err != nil {
+			_ = r.store.RollbackLast(name, ver)
+			return 0, ierr.WrapErr(ierr.ErrPersist, err)
+		}
 	}
 
 	r.registers++

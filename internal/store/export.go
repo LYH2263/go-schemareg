@@ -54,7 +54,20 @@ func (sess *SnapshotSession) Close() error {
 		return nil
 	}
 	sess.done = true
-	// plant：不 Sync/Close，句柄仍占用导出文件
+	// Rename 前必须 Sync+Close 临时写句柄，否则 Windows 上句柄仍占用导出文件，
+	// Rename 覆盖目标后目标文件被锁，后续轮转/替换会报“文件被占用”。
+	if sess.f != nil {
+		if err := sess.f.Sync(); err != nil {
+			_ = sess.f.Close()
+			sess.f = nil
+			return ierr.WrapErr(ierr.ErrSync, err)
+		}
+		if err := sess.f.Close(); err != nil {
+			sess.f = nil
+			return ierr.WrapErr(ierr.ErrPersist, err)
+		}
+		sess.f = nil
+	}
 	_ = os.Remove(sess.dst)
 	if err := os.Rename(sess.tmp, sess.dst); err != nil {
 		return ierr.WrapErr(ierr.ErrPersist, err)

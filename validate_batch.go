@@ -13,7 +13,15 @@ func (r *Registry) ValidateBatch(ctx context.Context, schemas [][]byte) error {
 	if r == nil {
 		return ierr.ErrClosed
 	}
+	// 正确性钩子：入口检查 ctx.Err()。
+	if err := ctx.Err(); err != nil {
+		return ierr.WrapErr(ierr.ErrCanceled, err)
+	}
 	for i, raw := range schemas {
+		// 正确性钩子：循环内检查取消，避免 ctx 取消后仍逐条 parse+compat。
+		if err := ctx.Err(); err != nil {
+			return ierr.WrapErr(ierr.ErrCanceled, err)
+		}
 		cp := bytesclone.CloneBytes(raw)
 		if err := validate.SchemaBytes(cp); err != nil {
 			return ierr.Wrapf(err, "index=%d", i)

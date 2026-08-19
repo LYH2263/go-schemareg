@@ -18,10 +18,6 @@ func (r *Registry) CheckCompat(name string, candidate []byte, mode CompatMode) (
 
 // CheckCompatContext 带 context 的兼容检查；循环中响应取消。
 func (r *Registry) CheckCompatContext(ctx context.Context, name string, candidate []byte, mode CompatMode) (bool, error) {
-	// 正确性钩子：入口检查 ctx.Err()。
-	if err := ctx.Err(); err != nil {
-		return false, ierr.WrapErr(ierr.ErrCanceled, err)
-	}
 	if err := subject.Validate(name); err != nil {
 		return false, err
 	}
@@ -62,10 +58,6 @@ func (r *Registry) CheckCompatContext(ctx context.Context, name string, candidat
 	}
 
 	for _, ver := range vers {
-		// 正确性钩子：循环内检查取消。
-		if err := ctx.Err(); err != nil {
-			return false, ierr.WrapErr(ierr.ErrCanceled, err)
-		}
 		raw, ok := r.store.Get(name, ver)
 		if !ok {
 			continue

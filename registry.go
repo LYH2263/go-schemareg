@@ -49,6 +49,11 @@ func New(opts ...Option) *Registry {
 	if r.maxVersions < 1 {
 		r.maxVersions = defaultMaxVersions
 	}
+	// 选项（含 WithCompatChecker(nil)）跑完后 checker 仍为空则安装默认检查器，
+	// 否则 CheckCompat 会因 nil checker 而 panic。
+	if r.checker == nil {
+		r.checker = compat.NewDefaultChecker()
+	}
 	r.store = store.New(r.persistPath, r.clk, r.maxVersions)
 	if r.persistPath != "" {
 		_ = r.store.Load(r.persistPath)

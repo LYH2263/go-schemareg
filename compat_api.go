@@ -48,6 +48,11 @@ func (r *Registry) CheckCompatContext(ctx context.Context, name string, candidat
 	}
 
 	checker := r.checker
+	// 防御：New 已装默认检查器，但 checker 仍可能为零值（未走 New 或被显式置 nil），
+	// 兜底安装默认实现，避免下方 checker.Check 触发 nil 解引用 panic。
+	if checker == nil {
+		checker = compat.NewDefaultChecker()
+	}
 
 	vers, ok := r.store.ListVersions(name)
 	if !ok || len(vers) == 0 {

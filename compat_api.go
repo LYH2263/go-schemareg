@@ -2,7 +2,6 @@ package schemareg
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/LYH2263/go-schemareg/internal/bytesclone"
 	"github.com/LYH2263/go-schemareg/internal/compat"
@@ -77,7 +76,7 @@ func (r *Registry) CheckCompatContext(ctx context.Context, name string, candidat
 		}
 		if err := checker.Check(mode, oldDoc, candDoc); err != nil {
 			r.compatFail++
-			return false, fmt.Errorf("incompatible: %v", err)
+			return false, ierr.WrapErr(ierr.ErrIncompatible, err)
 		}
 	}
 	r.compatOK++

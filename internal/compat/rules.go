@@ -1,8 +1,6 @@
 package compat
 
 import (
-	"fmt"
-
 	ierr "github.com/LYH2263/go-schemareg/internal/errors"
 	"github.com/LYH2263/go-schemareg/internal/parse"
 )
@@ -67,5 +65,5 @@ func AsIncompatible(err error) error {
 	if err == nil {
 		return nil
 	}
-	return fmt.Errorf("incompatible: %v", err)
+	return ierr.WrapErr(ierr.ErrIncompatible, err)
 }
